@@ -1,5 +1,6 @@
 import json
 import time
+from pathlib import Path
 
 import pandas as pd
 from selenium import webdriver
@@ -46,3 +47,14 @@ driver.quit()
 
 df = pd.DataFrame(results)
 print(df)
+
+# Write the DataFrame to get_books.csv in the same folder as this script.
+csv_path = Path(__file__).resolve().parent / "get_books.csv"
+df.to_csv(csv_path, index=False)
+print(f"Saved {len(df)} rows to {csv_path}")
+
+# Write the results list to get_books.json in the same folder as this script.
+json_path = Path(__file__).resolve().parent / "get_books.json"
+with open(json_path, "w", encoding="utf-8") as json_file:
+    json.dump(results, json_file, indent=2, ensure_ascii=False)
+print(f"Saved {len(results)} books to {json_path}")
