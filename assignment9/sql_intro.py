@@ -140,6 +140,38 @@ def add_subscription(conn, subscriber_id, magazine_id, expiration_date):
         return None
 
 
+def print_rows(title, cursor):
+    print(f"\n{title}")
+    for row in cursor.fetchall():
+        print(row)
+
+
+def run_queries(conn):
+    cursor = conn.cursor()
+
+    # 1. All information from the subscribers table
+    cursor.execute("SELECT * FROM subscribers")
+    print_rows("All subscribers:", cursor)
+
+    # 2. All magazines sorted by name
+    cursor.execute("SELECT * FROM magazines ORDER BY name")
+    print_rows("Magazines sorted by name:", cursor)
+
+    # 3. Magazines for one publisher (JOIN magazines to publishers)
+    publisher_name = "Condé Nast"
+    cursor.execute(
+        """
+        SELECT magazines.magazine_id, magazines.name, publishers.name
+        FROM magazines
+        JOIN publishers ON magazines.publisher_id = publishers.publisher_id
+        WHERE publishers.name = ?
+        ORDER BY magazines.name
+        """,
+        (publisher_name,),
+    )
+    print_rows(f"Magazines published by {publisher_name}:", cursor)
+
+
 if __name__ == "__main__":
     # sqlite3 creates the database file, but not missing parent folders
     os.makedirs(os.path.dirname(db_path), exist_ok=True)
@@ -184,6 +216,8 @@ if __name__ == "__main__":
             add_subscription(conn, sub_ids[2], mag_ids[3], "2027-03-01")
 
             print("Data populated successfully.")
+
+            run_queries(conn)
         except sqlite3.Error as e:
             print(f"Database error: {e}")
         finally:
