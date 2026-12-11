@@ -1,0 +1,21 @@
+Crawlers that are blocked at
+Backend and API paths: /w/, /api/ and /trap/.
+Special pages: /wiki/Special: (and the versions in other languages) and URL-encoded variants. 
+Deletion and discussion pages, review, and copyright problems.
+Governance and noticeboards
+Requests for adminship, arbitration, comment and checkuser
+The Arbitration and Mediation Committees.
+The administrators', bureaucrats', BLP, COI, NPOV, RS, OR and fringe-theories noticeboards.
+Sockpuppet investigations and long-term abuse pages.
+
+
+
+Rules for specific user agents
+
+Rule	User agents
+Fully banned (Disallow: /)	Spammy or abusive: MJ12bot, NPBot (hits many times per second), grub-client, fast, k2spider<br>Site copiers and offline downloaders: HTTrack, WebCopier, WebZIP, WebReaper, WebStripper, SiteSnagger, Teleport, TeleportPro, Offline Explorer, Download Ninja, Zealbot<br>Crawlers and libraries: wget, libwww, larbin, Xenu, ZyBORG, UbiCrawler, MSIECrawler<br>Others: Mediapartners-Google*, Fetch, linko, DOC, Zao, Microsoft.URL.Control, sitecheck.internetseer.com
+Allowed everywhere (empty Disallow:)	IsraBot, Orthogaffe (Wikipedia's own work bots)
+Allowed, with a delay	SemrushBot gets Crawl-delay: 5, meaning 5 seconds between requests. Wikipedia explains that this keeps the bot to a reasonable request rate.
+
+
+it gives scrapers a clear, standard way to learn the owner's wishes, so they can respect the blocked paths and crawl delays instead of overloading the site. Following it, along with polite pauses between requests like the time.sleep in my scraper, helps keep the web usable for both site owners and the people scraping it.
