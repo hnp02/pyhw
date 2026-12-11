@@ -1,0 +1,5 @@
+The issue is the given link is not directing to the 2025 list right away.
+The script needs two page loads. It opens the project page, uses XPath to find the link to the current 
+edition, and then uses a second XPath query to collect the ten vulnerability links. 
+I matched on link text rather than on hard-coded URLs, so it keeps working even if the site changes its URLs. 
+The tradeoff is that the script always follows the newest edition.
