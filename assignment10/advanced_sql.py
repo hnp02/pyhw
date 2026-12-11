@@ -57,25 +57,37 @@ cursor.execute(
 )
 employee_id = cursor.fetchone()[0]
 
-try:
-    # Both the order and its line items are inserted in one transaction
-    cursor.execute(
-        "INSERT INTO orders (customer_id, employee_id, date) VALUES (?, ?, date('now')) RETURNING order_id",
-        (customer_id, employee_id),
-    )
-    order_id = cursor.fetchone()[0]
+# Make the script safe to rerun: if this customer/employee order already exists, reuse it
+cursor.execute(
+    "SELECT order_id FROM orders WHERE customer_id = ? AND employee_id = ? ORDER BY order_id LIMIT 1",
+    (customer_id, employee_id),
+)
+existing = cursor.fetchone()
 
-    for product_id in product_ids:
+if existing:
+    order_id = existing[0]
+    print()
+    print(f"Order {order_id} already exists for this customer and employee, not adding another.")
+else:
+    try:
+        # Both the order and its line items are inserted in one transaction
         cursor.execute(
-            "INSERT INTO line_items (order_id, product_id, quantity) VALUES (?, ?, ?)",
-            (order_id, product_id, 10),
+            "INSERT INTO orders (customer_id, employee_id, date) VALUES (?, ?, date('now')) RETURNING order_id",
+            (customer_id, employee_id),
         )
-    conn.commit()
-except sqlite3.Error as e:
-    conn.rollback()
-    print("Order failed, rolled back:", e)
-    conn.close()
-    raise
+        order_id = cursor.fetchone()[0]
+
+        for product_id in product_ids:
+            cursor.execute(
+                "INSERT INTO line_items (order_id, product_id, quantity) VALUES (?, ?, ?)",
+                (order_id, product_id, 10),
+            )
+        conn.commit()
+    except sqlite3.Error as e:
+        conn.rollback()
+        print("Order failed, rolled back:", e)
+        conn.close()
+        raise
 
 cursor.execute("""
     SELECT l.line_item_id, l.quantity, p.product_name
@@ -90,5 +102,21 @@ print(f"New order {order_id} for customer {customer_id}:")
 print("line_item_id | quantity | product_name")
 for line_item_id, quantity, product_name in cursor.fetchall():
     print(f"{line_item_id} | {quantity} | {product_name}")
+
+# Task 4: employees associated with more than 5 orders
+cursor.execute("""
+    SELECT e.employee_id, e.first_name, e.last_name, COUNT(o.order_id) AS order_count
+    FROM employees e
+    JOIN orders o ON e.employee_id = o.employee_id
+    GROUP BY e.employee_id
+    HAVING COUNT(o.order_id) > 5
+    ORDER BY order_count DESC, e.employee_id
+""")
+
+print()
+print("Employees with more than 5 orders:")
+print("employee_id | first_name | last_name | order_count")
+for employee_id, first_name, last_name, order_count in cursor.fetchall():
+    print(f"{employee_id} | {first_name} | {last_name} | {order_count}")
 
 conn.close()
